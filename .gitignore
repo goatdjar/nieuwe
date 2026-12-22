@@ -1,5 +1,14 @@
-# Local .terraform directories
+# Nix / direnv
+.direnv/
+result
+result-*
+
+# OpenTofu / Terraform
+*.tfstate
+*.tfstate.*
+*.tfplan
 .terraform/
+.terraform.lock.hcl
 
 # .tfstate files
 *.tfstate
