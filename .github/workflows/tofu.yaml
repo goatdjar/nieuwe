@@ -33,6 +33,40 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest
+    if: github.event_name == 'pull_request' || github.event_name == 'push'
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: opentofu/setup-opentofu@v1
+        with:
+          tofu_version: ${{ env.TOFU_VERSION }}
+          tofu_wrapper: false
+
+      - name: Tofu fmt check
+        run: tofu fmt -check -recursive -no-color
+
+      - name: Tofu init (backend=false)
+        run: tofu init -backend=false -input=false -no-color
+
+      - name: Tofu validate
+        run: tofu validate -no-color
+
+      - name: Setup TFLint
+        uses: terraform-linters/setup-tflint@v4
+        with:
+          tflint_version: latest
+
+      - name: TFLint init
+        run: tflint --init
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: TFLint
+        run: tflint --recursive --format compact
+        
   plan:
     name: Plan
     runs-on: ubuntu-latest
@@ -56,8 +90,6 @@ jobs:
           tofu_wrapper: false
 
       - run: tofu init -input=false -no-color
-      - run: tofu fmt -check -recursive -no-color
-      - run: tofu validate -no-color
       - run: tofu plan -input=false -no-color -out=tfplan
 
       - uses: actions/upload-artifact@v4
