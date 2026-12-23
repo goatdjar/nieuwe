@@ -45,7 +45,7 @@ jobs:
         working-directory: infra/envs/dev
     if: |
       github.event_name == 'pull_request' ||
-      github.event_name == 'workflow_dispatch'
+      (github.event_name == 'workflow_dispatch' && inputs.action != 'destroy')
     steps:
       - uses: actions/checkout@v7
 
