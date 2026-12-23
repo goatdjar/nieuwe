@@ -3,6 +3,8 @@ name: OpenTofu
 on:
   pull_request:
     branches: [main]
+    paths:
+      - 'infra/envs/dev/**'
   workflow_dispatch:
     inputs:
       action:
@@ -34,13 +36,16 @@ jobs:
   lint:
     name: Lint
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: infra/envs/dev
     if: |
       github.event_name == 'pull_request' ||
       github.event_name == 'workflow_dispatch'
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - uses: opentofu/setup-opentofu@v1
+      - uses: opentofu/setup-opentofu@v2
         with:
           tofu_version: ${{ env.TOFU_VERSION }}
           tofu_wrapper: false
@@ -55,7 +60,7 @@ jobs:
         run: tofu validate -no-color
 
       - name: Setup TFLint
-        uses: terraform-linters/setup-tflint@v4
+        uses: terraform-linters/setup-tflint@v5
         with:
           tflint_version: latest
 
@@ -66,24 +71,27 @@ jobs:
 
       - name: TFLint
         run: tflint --recursive --format compact
-        
+
   plan:
     name: Plan
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: infra/envs/dev
     if: |
       github.event_name == 'pull_request' ||
       (github.event_name == 'workflow_dispatch' && (inputs.action == 'plan' || inputs.action == 'apply'))
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - name: Configure AWS credentials (OIDC)
-        uses: aws-actions/configure-aws-credentials@v4
+        uses: aws-actions/configure-aws-credentials@v5
         with:
           role-to-assume: ${{ env.AWS_ROLE_ARN }}
           role-session-name: GitHubActions-Plan-${{ github.run_id }}
           aws-region: ${{ env.AWS_REGION }}
 
-      - uses: opentofu/setup-opentofu@v1
+      - uses: opentofu/setup-opentofu@v2
         with:
           tofu_version: ${{ env.TOFU_VERSION }}
           tofu_wrapper: false
@@ -94,7 +102,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: tfplan-${{ github.run_id }}
-          path: tfplan
+          path: infra/envs/dev/tfplan
           retention-days: 5
           if-no-files-found: error
 
@@ -104,17 +112,20 @@ jobs:
     if: github.event_name == 'workflow_dispatch' && inputs.action == 'apply'
     runs-on: ubuntu-latest
     environment: dev
+    defaults:
+      run:
+        working-directory: infra/envs/dev
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - name: Configure AWS credentials (OIDC)
-        uses: aws-actions/configure-aws-credentials@v4
+        uses: aws-actions/configure-aws-credentials@v5
         with:
           role-to-assume: ${{ env.AWS_ROLE_ARN }}
           role-session-name: GitHubActions-Apply-${{ github.run_id }}
           aws-region: ${{ env.AWS_REGION }}
 
-      - uses: opentofu/setup-opentofu@v1
+      - uses: opentofu/setup-opentofu@v2
         with:
           tofu_version: ${{ env.TOFU_VERSION }}
           tofu_wrapper: false
@@ -122,6 +133,7 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: tfplan-${{ github.run_id }}
+          path: infra/envs/dev
 
       - run: tofu init -input=false -no-color
       - run: tofu apply -input=false -no-color tfplan
@@ -131,17 +143,20 @@ jobs:
     if: github.event_name == 'workflow_dispatch' && inputs.action == 'destroy'
     runs-on: ubuntu-latest
     environment: dev
+    defaults:
+      run:
+        working-directory: infra/envs/dev
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - name: Configure AWS credentials (OIDC)
-        uses: aws-actions/configure-aws-credentials@v4
+        uses: aws-actions/configure-aws-credentials@v5
         with:
           role-to-assume: ${{ env.AWS_ROLE_ARN }}
           role-session-name: GitHubActions-Destroy-${{ github.run_id }}
           aws-region: ${{ env.AWS_REGION }}
 
-      - uses: opentofu/setup-opentofu@v1
+      - uses: opentofu/setup-opentofu@v2
         with:
           tofu_version: ${{ env.TOFU_VERSION }}
           tofu_wrapper: false
