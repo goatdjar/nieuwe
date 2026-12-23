@@ -1,6 +1,8 @@
-name: oidc-smoke
+name: OIDC Test
 
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -8,15 +10,14 @@ permissions:
   contents: read
 
 jobs:
-  whoami:
-    runs-on: ubuntu-24.04
-    environment: dev
+  test:
+    runs-on: ubuntu-latest
     steps:
-      - name: Configure AWS credentials via OIDC
+      - name: Configure AWS credentials (OIDC)
         uses: aws-actions/configure-aws-credentials@v4
         with:
-          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
-          aws-region: ${{ vars.AWS_REGION }}
+          role-to-assume: arn:aws:iam::851307004751:role/GitHubActions-OpenTofu-Deploy
+          aws-region: us-east-1
 
-      - name: Prove identity
+      - name: Who am I?
         run: aws sts get-caller-identity
