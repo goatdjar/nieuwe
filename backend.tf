@@ -4,6 +4,6 @@ terraform {
     key          = "dev/terraform.tfstate"
     region       = "us-east-1"
     encrypt      = true
-    use_lockfile = true   # native S3 locking — requires OpenTofu >= 1.10
+    use_lockfile = true # native S3 locking — requires OpenTofu >= 1.10
   }
 }
