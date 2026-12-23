@@ -1,38 +1,55 @@
-# ─────────────────────────────────────────────────────────────
-# Test workload: a single private, versioned, encrypted S3 bucket
-# ─────────────────────────────────────────────────────────────
+locals {
+  vpc_name = "${var.project}-${var.environment}-vpc"
+  azs      = ["us-east-1a", "us-east-1b"]
+}
 
-resource "aws_s3_bucket" "app" {
-  bucket = var.bucket_name
+resource "aws_vpc" "main" {
+  cidr_block           = "10.0.0.0/16"
+  enable_dns_support   = true
+  enable_dns_hostnames = true
 
   tags = {
-    Name = var.bucket_name
+    Name = local.vpc_name
   }
 }
 
-resource "aws_s3_bucket_versioning" "app" {
-  bucket = aws_s3_bucket.app.id
+resource "aws_internet_gateway" "main" {
+  vpc_id = aws_vpc.main.id
 
-  versioning_configuration {
-    status = "Enabled"
+  tags = {
+    Name = "${local.vpc_name}-igw"
   }
 }
 
-resource "aws_s3_bucket_server_side_encryption_configuration" "app" {
-  bucket = aws_s3_bucket.app.id
+resource "aws_subnet" "public" {
+  count = length(local.azs)
 
-  rule {
-    apply_server_side_encryption_by_default {
-      sse_algorithm = "AES256"
-    }
+  vpc_id                  = aws_vpc.main.id
+  cidr_block              = cidrsubnet("10.0.0.0/16", 8, count.index)
+  availability_zone       = local.azs[count.index]
+  map_public_ip_on_launch = true
+
+  tags = {
+    Name = "${local.vpc_name}-public-${local.azs[count.index]}"
   }
 }
 
-resource "aws_s3_bucket_public_access_block" "app" {
-  bucket = aws_s3_bucket.app.id
+resource "aws_route_table" "public" {
+  vpc_id = aws_vpc.main.id
 
-  block_public_acls       = true
-  block_public_policy     = true
-  ignore_public_acls      = true
-  restrict_public_buckets = true
+  route {
+    cidr_block = "0.0.0.0/0"
+    gateway_id = aws_internet_gateway.main.id
+  }
+
+  tags = {
+    Name = "${local.vpc_name}-public-rt"
+  }
+}
+
+resource "aws_route_table_association" "public" {
+  count = length(aws_subnet.public)
+
+  subnet_id      = aws_subnet.public[count.index].id
+  route_table_id = aws_route_table.public.id
 }

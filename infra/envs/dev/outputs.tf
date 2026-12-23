@@ -1,14 +1,19 @@
-output "bucket_name" {
-  description = "Name of the deployed S3 bucket"
-  value       = aws_s3_bucket.app.bucket
+output "vpc_id" {
+  description = "ID of the VPC"
+  value       = aws_vpc.main.id
 }
 
-output "bucket_arn" {
-  description = "ARN of the deployed S3 bucket"
-  value       = aws_s3_bucket.app.arn
+output "vpc_cidr" {
+  description = "CIDR block of the VPC"
+  value       = aws_vpc.main.cidr_block
 }
 
-output "bucket_region" {
-  description = "Region where the bucket lives"
-  value       = aws_s3_bucket.app.region
+output "public_subnet_ids" {
+  description = "IDs of the public subnets"
+  value       = aws_subnet.public[*].id
+}
+
+output "internet_gateway_id" {
+  description = "ID of the internet gateway"
+  value       = aws_internet_gateway.main.id
 }
