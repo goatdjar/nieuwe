@@ -34,6 +34,7 @@
           python3Packages.python
           python3Packages.boto3
           awscli2
+          terraform-ls
           open-policy-agent
           conftest
         ];
