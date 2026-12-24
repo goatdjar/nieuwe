@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - 'infra/envs/dev/**'
+      - 'infra/modules/**'
   pull_request:
     branches: [main]
     paths:
