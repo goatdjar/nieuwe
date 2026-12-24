@@ -35,7 +35,7 @@ env:
   TF_INPUT: "false"
 
 concurrency:
-  group: tofu-${{ github.ref }}
+  group: tofu-${{ github.workflow }}
   cancel-in-progress: false
 
 jobs:
@@ -58,7 +58,7 @@ jobs:
           tofu_wrapper: false
 
       - name: Tofu fmt check
-        run: tofu fmt -check -recursive -no-color
+        run: tofu fmt -check -recursive -diff -no-color
 
       - name: Tofu init (backend=false)
         run: tofu init -backend=false -input=false -no-color
@@ -173,4 +173,5 @@ jobs:
           tofu_wrapper: false
 
       - run: tofu init -input=false -no-color
-      - run: tofu destroy -input=false -auto-approve -no-color
+      - run: tofu plan -destroy -input=false -no-color -out=tfdestroyplan
+      - run: tofu apply -input=false -no-color tfdestroyplan
