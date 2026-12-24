@@ -10,6 +10,7 @@ on:
     branches: [main]
     paths:
       - 'infra/envs/dev/**'
+      - 'infra/modules/**'
   workflow_dispatch:
     inputs:
       action:
@@ -46,6 +47,7 @@ jobs:
         working-directory: infra/envs/dev
     if: |
       github.event_name == 'pull_request' ||
+      (github.event_name == 'push' && github.ref == 'refs/heads/main') ||
       (github.event_name == 'workflow_dispatch' && inputs.action != 'destroy')
     steps:
       - uses: actions/checkout@v7
@@ -85,6 +87,7 @@ jobs:
         working-directory: infra/envs/dev
     if: |
       github.event_name == 'pull_request' ||
+      (github.event_name == 'push' && github.ref == 'refs/heads/main') ||
       (github.event_name == 'workflow_dispatch' && (inputs.action == 'plan' || inputs.action == 'apply'))
     steps:
       - uses: actions/checkout@v7
